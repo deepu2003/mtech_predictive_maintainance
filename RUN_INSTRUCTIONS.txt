@@ -1,0 +1,71 @@
+========================================================================
+PREDICTIVE MAINTENANCE DECISION SUPPORT SYSTEM - RUNNING INSTRUCTIONS
+========================================================================
+
+This guide explains how to set up the environment, train the recurrent and hybrid models, run evaluations, and start the Streamlit dashboard.
+
+------------------------------------------------------------------------
+ENVIRONMENT & PYTHON VERSION COMPATIBILITY
+------------------------------------------------------------------------
+* Python 3.13 (Recommended & Fully Configured on this System)
+  Note: Python 3.14.5 does not currently support TensorFlow on Windows due to the lack of precompiled binary wheels. Therefore, the system's Python 3.13 installation has been fully configured with all required dependencies:
+  - TensorFlow 2.21.0 & Keras 3.14.1
+  - Numpy 2.4.1 & Pandas 3.0.1
+  - Scikit-Learn 1.8.0 & SciPy 1.17.0
+  - SHAP 0.52.0 & Numba 0.65.1
+  - Streamlit
+
+------------------------------------------------------------------------
+STEP 1: OPEN TERMINAL & NAVIGATE TO PROJECT ROOT
+------------------------------------------------------------------------
+1. Open PowerShell or Command Prompt.
+2. Navigate to the project root directory:
+   
+   cd "D:\sem 02 apr 06-2026\3 subject project\Mtech_Predictive_Maintainance\Mtech_Predictive_Maintainance"
+
+------------------------------------------------------------------------
+STEP 2: RUN EXPERIMENTS & TRAIN ALL HYBRID MODELS
+------------------------------------------------------------------------
+To train the new models (GRU, BiLSTM, CNN-LSTM, and CNN-LSTM-GRU with Attention) on the datasets, compute uncertainty and risk metrics, run SHAP explainability, and generate comparative results, execute the unified experiment script using Python 3.13:
+
+   py -3.13 run_experiments.py --epochs 15
+
+Parameters:
+  - `--epochs`: Number of training epochs (default: 15, includes early stopping with patience=4).
+  - `--dataset`: Specific dataset to process (e.g. `FD001`) or `all` to run all four datasets (default: `all`).
+  - `--model`: Specific model to train/evaluate (e.g. `gru`, `bilstm`, `cnn_lstm`, `hybrid_attention`) or `all` (default: `all`).
+
+This will:
+1. Train the select model(s) and save checkpoints under `saved_models/`.
+2. Generate uncertainty results `uncertainty_results_{model}.csv`.
+3. Compute feature importances `feature_importance_{model}.csv` via SHAP explainer.
+4. Compare model metrics and output the comparative markdown report `model_comparison_v2.md` inside the dataset results folder.
+5. Generate the priority reasoning trace for all models.
+
+------------------------------------------------------------------------
+STEP 3: RUN THE PREDICTIVE MAINTENANCE PIPELINE (COMMAND LINE)
+------------------------------------------------------------------------
+You can run the decision support reasoning layer on any dataset:
+
+   py -3.13 reasoning/run_reasoning.py --model all
+
+(You can replace `all` with a specific model name like `gru` or `hybrid_attention` if you only want to process one model).
+
+------------------------------------------------------------------------
+STEP 4: START THE WEB DASHBOARD
+------------------------------------------------------------------------
+To launch the interactive user interface where you can choose a dataset, select any of the recurrent/hybrid models, view charts, risk metrics, uncertainty analyses, reasoning traces, and model comparisons:
+
+   py -3.13 -m streamlit run dashboard/app.py
+
+After running the command, a web browser tab should automatically open. If it does not, copy and paste the URL shown in your terminal (usually http://localhost:8501) into your browser.
+
+========================================================================
+SUPPORTED MODELS & ARCHITECTURES
+========================================================================
+- LSTM: Baseline recurrent network.
+- GRU: Lightweight gated recurrent unit suited for Edge AI deployment.
+- BiLSTM: Bidirectional LSTM capturing temporal degradation patterns from both directions.
+- CNN-LSTM: Fuses spatial feature extraction (Conv1D) with sequence modeling.
+- CNN-LSTM-GRU with Attention (SOTA Hybrid): Combines spatial convolution, bidirectional processing, GRU refinement, and Multi-Head Self-Attention.
+========================================================================
